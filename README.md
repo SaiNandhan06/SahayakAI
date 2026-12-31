@@ -1,93 +1,70 @@
+# Sahayak: know where your money goes
 
-# Sahayak – AI Financial Assistant 🤖💰
+![Sahayak logo](./Frontend/public/icon.png)
 
-![Sahayak Logo](./Frontend/public/logo.jpg)
+Indian banks text you about every payment. Sahayak reads those messages and turns them into spending by category, budget alerts, upcoming bills, and an assistant you can ask about your money. No bank login needed.
 
-> **Sahayak** is a next-generation, intelligent conversational AI agent built to revolutionize personal finance management. Powered by advanced **Generative AI**, Sahayak processes natural language queries to help Indian users seamlessly track expenses from their bank SMS alerts, auto-categorize spending, predict recurring bills, and recommend actionable budgeting strategies alongside top fintech tools. 
+## What it does
 
----
+- **Reads bank SMS**: HDFC, SBI, ICICI and UPI formats, with the amount, merchant and date highlighted so you can check them.
+- **Chooses a category** with a small model trained for this project. It asks you when it is unsure and remembers your corrections.
+- **Shows your money**: spending pace against last month, category limits, unusual payments and predicted bills.
+- **Answers questions** with an AI agent that calls real tools, streams its answer, shows each step and cites its sources.
 
-## 🌟 Key Functional Capabilities
+## Measured results
 
-Sahayak bridges the gap between raw financial data and actionable insights utilizing state-of-the-art embedding models and large language models (LLMs).
+| Part | Test | Result |
+|---|---|---|
+| Category model | 139 merchants it never saw in training | 82% correct |
+| Same, only when confident enough to skip review | 68% of those cases | 95% correct |
+| Keyword list, for comparison | same test | 55% correct |
+| Knowledge search | 40 questions, right article in the top four | 93% |
 
-- **NLP-Powered Expense Tracking**: Extract monetary values and context implicitly from SMS formats (HDFC, SBI, ICICI, UPI) without manual data entry.
-- **Intelligent Spending Categorization**: Automatically classify transactions into logical buckets (Food, Travel, Utilities, Health, Entertainment).
-- **Conversational Budget Guidance**: Query the assistant about the "50/30/20 Rule" or ask "Am I spending too much on food?" and get context-aware, personalized advice.
-- **Fintech Recommendations**: Smart discovery of native Indian financial applications (CRED, Groww, Jar, Paytm, PhonePe) tailored exactly to the user's needs.
+The names are real but the bank-style noise around them is synthetic. Details and limits are in the [project guide](docs/PROJECT_GUIDE.md).
 
----
+## Run it on Windows
 
-## 🛠️ Technology Stack & AI Capabilities
+You need Python 3.12 and Node.js 22 or newer. No Docker, Ollama or database.
 
-Sahayak incorporates a modern, modular architecture, splitting responsibilities clearly between the AI inference, reasoning backend, and interactive user interface.
-
-### **Frontend Interface**
-- **React.js & Vite**: Delivering a lightning-fast, Single-Page Application (SPA) experience.
-- **Material UI (MUI)**: Customized with a striking, industrial "AI vs AI" geometric aesthetic featuring high-contrast colors (Deep Black, Vibrant Yellow, Teal) and modern typography (Montserrat).
-
-### **Backend Engine & AI Pipeline**
-- **FastAPI**: A high-performance, asynchronous Python web framework providing the API backbone.
-- **LangChain**: Orchestrating complex RAG (Retrieval-Augmented Generation) chains, integrating memory, prompt templating, and model invocations.
-- **Ollama (`qwen2:0.5b`)**: Local edge-AI execution using the streamlined Qwen2 language model for reliable, low-latency conversational reasoning.
-- **ChromaDB**: An AI-native, open-source vector database designed perfectly for storing embeddings.
-- **Nomic Embed Text (`nomic-embed-text`)**: Generating dense vector representations of financial documents to fuel the semantic search.
-
----
-
-## ⚙️ How It Works (The RAG Workflow)
-
-1. **User Input / Prompt**: The user submits a natural language question via the sleek React frontend.
-2. **Context Retrieval**: The query is converted into a vector embedding. ChromaDB performs a similarity search across the pre-indexed financial knowledge base, retrieving the Top-K (3) most relevant domain-specific documents.
-3. **Prompt Augmentation**: The user’s input, the conversation history (stored in-memory), and the retrieved context are stitched together into a dynamic LangChain prompt.
-4. **LLM Generation**: The prompt is fed into the local Ollama LLM (`qwen2:0.5b`), which synthesizes an accurate, contextually relevant, and human-like response.
-5. **Output**: The answer is streamed back via the FastAPI `/chat` endpoint and vividly displayed in the UI.
-
----
-
-## 🚀 Setup Instructions
-
-### 1. Model Preparation (Ollama)
-Download and install [Ollama](https://ollama.com), then pull the required models:
-```bash
-ollama pull qwen2:0.5b
-ollama pull nomic-embed-text
+```powershell
+powershell -ExecutionPolicy Bypass -File start.ps1
 ```
 
-### 2. Backend Setup
-Set up the Python environment, install dependencies, and generate the Vector DB:
+Open http://localhost:8000 and press **Try with sample data**. The first run downloads a 67 MB language model file.
+
+### Turn on the AI assistant
+
+Without a key the app runs in demo mode: everything works, but chat answers come from templates.
+
+1. Create a key at https://console.groq.com/keys
+2. Open `backend/.env` and set `LLM_API_KEY=` to your key
+3. Restart the app
+
+For fully local AI, install [Ollama](https://ollama.com) and use the Ollama lines in `backend/.env.example`.
+
+### macOS and Linux
+
 ```bash
-# Navigate to root
-cd Sahayak_Application
-python -m venv venv
-
-# Activate venv & install
-venv\Scripts\activate   # Windows
-# source venv/bin/activate # macOS/Linux
-pip install -r requirements.txt
-
-# Populate ChromaDB (Run once)
-python data_generation.py
-
-# Start FastAPI server
-uvicorn main:app --reload
+python3.12 -m venv .venv && .venv/bin/pip install -r backend/requirements-dev.txt
+npm --prefix Frontend ci && npm --prefix Frontend run build
+.venv/bin/python -m uvicorn app.main:app --app-dir backend --port 8000
 ```
-API Documentation available at: **http://localhost:8000/docs**
 
-### 3. Frontend Setup
-In a new terminal, run the React client:
-```bash
-cd Frontend
-npm install --legacy-peer-deps
-npm run dev
-```
-Client App available at: **http://localhost:5173/**
+## Technology
 
----
+React 19, Vite, Motion, FastAPI, SQLite, scikit-learn, FastEmbed (ONNX) and any OpenAI-compatible model (Groq by default).
 
-## 🧑‍💻 Author & Developer
+## Documentation
 
-**M. Sai Nandhan** — Agentic AI BootCamp 2026
-Connect on LinkedIn: [M. Sainandhan](https://www.linkedin.com/in/sainandhan/)
+| Document | For |
+|---|---|
+| [Project guide](docs/PROJECT_GUIDE.md) | Understanding and explaining the whole project |
+| [Manual testing](docs/MANUAL_TESTING.md) | Checking every feature by hand |
+| [Architecture](docs/ARCHITECTURE.md) | Design, data flow, security and decisions |
+| [AGENTS.md](AGENTS.md) | Rules for AI coding agents and contributors |
 
-*Empowering financial literacy through the lens of Artificial Intelligence.*
+## Author
+
+**M. Sai Nandhan**, Agentic AI BootCamp 2026. [LinkedIn](https://www.linkedin.com/in/sainandhan/)
+
+Sahayak gives general information, not financial advice.

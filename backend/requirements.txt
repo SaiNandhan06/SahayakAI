@@ -1,0 +1,11 @@
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+pydantic>=2.8,<3
+python-dotenv>=1.0,<2
+# One client for Groq, Ollama and any other OpenAI-compatible server.
+openai>=1.60,<3
+numpy>=1.26,<3
+scikit-learn==1.10.0  # pinned: the saved classifier depends on this version
+joblib>=1.4,<2
+# ONNX sentence embeddings: no PyTorch, no GPU needed.
+fastembed>=0.4,<1

@@ -1,0 +1,24 @@
+{
+  "questions": 40,
+  "documents": 31,
+  "bm25": {
+    "hit_at_1": 0.825,
+    "hit_at_4": 0.925,
+    "mrr": 0.876
+  },
+  "dense": {
+    "hit_at_1": 0.8,
+    "hit_at_4": 0.925,
+    "mrr": 0.869
+  },
+  "hybrid": {
+    "hit_at_1": 0.875,
+    "hit_at_4": 0.925,
+    "mrr": 0.902
+  },
+  "misses": [
+    "I never have anything left to save at month end",
+    "how big should my rainy day money be",
+    "what if I lose my job"
+  ]
+}
